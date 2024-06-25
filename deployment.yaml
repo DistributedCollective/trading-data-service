@@ -45,13 +45,10 @@ apiVersion: v1
 kind: Service
 metadata:
   name: trading-data-service
-  annotations:
-    service.beta.kubernetes.io/aws-load-balancer-backend-protocol: http
-    service.beta.kubernetes.io/aws-load-balancer-ssl-cert: arn:aws:acm:us-east-2:768438872063:certificate/9fa02b26-0ee5-4301-bdd6-8474344885ff
 spec:
   selector:
     app: trading-data-service
   ports:
     - port: 443
       targetPort: 3000
-  type: LoadBalancer
+  type: NodePort
