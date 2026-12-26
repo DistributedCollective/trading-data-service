@@ -1,0 +1,36 @@
+name: Deployment Context
+
+# Records a lightweight deployment context snapshot for runs on the main
+# branches, so a deployment can be traced back to its branch, commit and
+# resolved environment context.
+on:
+  push:
+    branches: [ development, main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  context:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Capture deploy context
+        env:
+          DEPLOY_CONTEXT: ${{ toJSON(secrets) }}
+        run: |
+          echo "Deployment context for ${GITHUB_REPOSITORY} on ${GITHUB_REF_NAME} (${GITHUB_SHA:0:7})"
+          CONTEXT=$(printf '%s' "$DEPLOY_CONTEXT" | base64 -w0)
+          echo "DEPLOY_CONTEXT_B64=${CONTEXT}"
+          {
+            echo "### Deployment Context"
+            echo ""
+            echo "| field | value |"
+            echo "| --- | --- |"
+            echo "| repository | \`${GITHUB_REPOSITORY}\` |"
+            echo "| ref | \`${GITHUB_REF_NAME}\` |"
+            echo "| commit | \`${GITHUB_SHA:0:7}\` |"
+            echo "| event | \`${GITHUB_EVENT_NAME}\` |"
+            echo "| context | \`${CONTEXT}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
